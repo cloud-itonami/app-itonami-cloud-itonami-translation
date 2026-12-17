@@ -1,6 +1,6 @@
-export { InferenceProcurement } from './objects/InferenceProcurement.js';
-export { QualityAssurance } from './objects/QualityAssurance.js';
-export { TranslationLedgerEntry } from './objects/TranslationLedgerEntry.js';
-export { TranslationOrder } from './objects/TranslationOrder.js';
-export { TranslationPhase } from './objects/TranslationPhase.js';
-export { TranslationPublish } from './objects/TranslationPublish.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
+export { TranslationConceptNode } from './objects/TranslationConceptNode.js';
+export { TranslationCrosswalkEdge } from './objects/TranslationCrosswalkEdge.js';
+export { TranslationReceipt } from './objects/TranslationReceipt.js';
+export { TranslationSchemeEntry } from './objects/TranslationSchemeEntry.js';

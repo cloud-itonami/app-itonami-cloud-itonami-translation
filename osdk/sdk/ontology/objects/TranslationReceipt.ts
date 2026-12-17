@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TranslationOrder } from './TranslationOrder.js';
-import type { QualityAssurance } from './QualityAssurance.js';
+import type { TranslationSchemeEntry } from './TranslationSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace TranslationPhase {
+export namespace TranslationReceipt {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'phaseName'
-    | 'phaseNumber'
-    | 'startedAt'
-    | 'status'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly order: $SingleLinkAccessor<TranslationOrder>;
-    readonly qualityAssurances: QualityAssurance.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<TranslationSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +58,6 @@ export namespace TranslationPhase {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,27 +70,39 @@ export namespace TranslationPhase {
     /**
      *   property status: active
      *
-     *   display name: 'PhaseName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly phaseName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseNumber'
+     *   display name: 'ReceiptId'
      */
-    readonly phaseNumber: $PropType['integer'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RootCid'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace TranslationPhase {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<TranslationPhase, TranslationPhase.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<TranslationReceipt, TranslationReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TranslationPhase.Props = keyof TranslationPhase.Props,
-  > = $Osdk.Instance<TranslationPhase, OPTIONS, K>;
+    K extends keyof TranslationReceipt.Props = keyof TranslationReceipt.Props,
+  > = $Osdk.Instance<TranslationReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TranslationPhase.Props = keyof TranslationPhase.Props,
+    K extends keyof TranslationReceipt.Props = keyof TranslationReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface TranslationPhase extends $ObjectTypeDefinition {
+export interface TranslationReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'TranslationPhase';
-  primaryKeyApiName: 'entityId';
+  apiName: 'TranslationReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: TranslationPhase.ObjectSet;
-    props: TranslationPhase.Props;
-    linksType: TranslationPhase.Links;
-    strictProps: TranslationPhase.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'TranslationPhase';
-    description: 'A discrete phase in the translation pipeline lifecycle (plan, procure, translate, QA, publish), tracking state transitions and timing.';
-    displayName: 'Translation Phase';
+    objectSet: TranslationReceipt.ObjectSet;
+    props: TranslationReceipt.Props;
+    linksType: TranslationReceipt.Links;
+    strictProps: TranslationReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'TranslationReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for TRANSLATION.';
+    displayName: 'TRANSLATION Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,24 @@ export interface TranslationPhase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      order: $ObjectMetadata.Link<TranslationOrder, false>;
-      qualityAssurances: $ObjectMetadata.Link<QualityAssurance, true>;
+      schemeEntry: $ObjectMetadata.Link<TranslationSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +193,6 @@ export interface TranslationPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,27 +205,39 @@ export interface TranslationPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PhaseName'
+       *   display name: 'OntologyVerificationState'
        */
-      phaseName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseNumber'
+       *   display name: 'ReceiptId'
        */
-      phaseNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RootCid'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface TranslationPhase extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.TranslationPhase';
+    rid: 'ri.TranslationReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const TranslationPhase = {
+export const TranslationReceipt = {
   type: 'object',
-  apiName: 'TranslationPhase',
+  apiName: 'TranslationReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.TranslationPhase',
+    rid: 'ri.TranslationReceipt',
   },
-} satisfies TranslationPhase & { internalDoNotUseMetadata: { rid: string } } as TranslationPhase;
+} satisfies TranslationReceipt & { internalDoNotUseMetadata: { rid: string } } as TranslationReceipt;

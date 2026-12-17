@@ -2,121 +2,95 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.translationprocurementexchange.ontology
+(ontology cloud.itonami.translation.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-translation")
-  (:iri-base "https://itonami.cloud/ns/translation-procurement-exchange#")
+  (:iri-base "https://itonami.cloud/ns/translation#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :translation-procurement-exchange/TranslationOrder
+  (class :translation/TranslationSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:translation-procurement-exchange/DomainGovernedArtifact])
-    (:primary-key :translation-procurement-exchange/entityId)
-    (:required [:translation-procurement-exchange/entityId :translation-procurement-exchange/sourceLocale :translation-procurement-exchange/targetLocales :translation-procurement-exchange/keyCount :translation-procurement-exchange/qualityThreshold])
-    (:invariant "For every InferenceProcurement, if backendUrl is in FREE_BACKENDS then costMicrodollars must equal 0.")
-    (:meaning "Enforces that inference is never procured from backends already owned by the operator (FREE_BACKENDS), preventing self-rental cost leakage."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :translation/schemeEntryId)
+    (:required [:translation/schemeEntryId :translation/schemeCode :translation/canonicalParentScheme :translation/codebookDigest :translation/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (TRANSLATION)"))
 
-  (class :translation-procurement-exchange/InferenceProcurement
+  (class :translation/TranslationConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:translation-procurement-exchange/DomainGovernedArtifact])
-    (:primary-key :translation-procurement-exchange/entityId)
-    (:required [:translation-procurement-exchange/entityId :translation-procurement-exchange/sellerEndpoint :translation-procurement-exchange/backendUrl :translation-procurement-exchange/costMicrodollars :translation-procurement-exchange/isFreeBackend :translation-procurement-exchange/settledAt])
-    (:invariant "For any TranslationOrder, the set of TranslationPhase records linked via orderHasPhases must have phaseNumbers forming a contiguous sequence")
-    (:meaning "Guarantees that translation phases execute in strict numeric order (0→1→2→3→4) with no phase skipped or running out of order."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :translation/conceptNodeId)
+    (:required [:translation/conceptNodeId :translation/classificationCode :translation/canonicalLabel :translation/hierarchyDepth :translation/parentConceptCode :translation/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in TRANSLATION hierarchy"))
 
-  (class :translation-procurement-exchange/TranslationPhase
+  (class :translation/TranslationCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:translation-procurement-exchange/DomainGovernedArtifact])
-    (:primary-key :translation-procurement-exchange/entityId)
-    (:required [:translation-procurement-exchange/entityId :translation-procurement-exchange/phaseNumber :translation-procurement-exchange/phaseName :translation-procurement-exchange/status :translation-procurement-exchange/startedAt :translation-procurement-exchange/completedAt])
-    (:invariant "For every QualityAssurance where locale is in the RTL locale set, rtlViolationCount must equal 0.")
-    (:meaning "Validates that RTL-script locales (Arabic, Hebrew, etc.) are rendered right-to-left, preventing the historical bug where only Urdu was check"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :translation/crosswalkEdgeId)
+    (:required [:translation/crosswalkEdgeId :translation/targetSchemeCode :translation/targetConceptCode :translation/mappingRelation :translation/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for TRANSLATION"))
 
-  (class :translation-procurement-exchange/QualityAssurance
+  (class :translation/TranslationReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:translation-procurement-exchange/DomainGovernedArtifact])
-    (:primary-key :translation-procurement-exchange/entityId)
-    (:required [:translation-procurement-exchange/entityId :translation-procurement-exchange/locale :translation-procurement-exchange/passRate :translation-procurement-exchange/rtlViolationCount :translation-procurement-exchange/edgeSpaceDefectCount :translation-procurement-exchange/evaluatedAt])
-    (:invariant "For every TranslationLedgerEntry, isImmutable must be true and payloadHash must be a valid SHA-256 hex string.")
-    (:meaning "Ensures every TranslationLedgerEntry is hash-verified and immutable once appended, maintaining the append-only audit guarantee."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :translation/receiptId)
+    (:required [:translation/receiptId :translation/rootCid :translation/storageBackend :translation/verifiedAt :translation/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for TRANSLATION"))
 
-  (class :translation-procurement-exchange/TranslationLedgerEntry
-    (:extends [:kotoba/Resource])
-    (:implements [:translation-procurement-exchange/DomainGovernedArtifact])
-    (:primary-key :translation-procurement-exchange/entityId)
-    (:required [:translation-procurement-exchange/entityId :translation-procurement-exchange/eventType :translation-procurement-exchange/payloadHash :translation-procurement-exchange/recordedAt :translation-procurement-exchange/isImmutable])
-    (:invariant "For every TranslationPublish linked via qualityAssuranceGatesPublish, passRate of the source QualityAssurance must be >= qualityThreshold of")
-    (:meaning "Blocks publication of any locale whose QA pass rate falls below the order's qualityThreshold, preventing partial deliveries."))
+  (relation :translation/schemeToConceptNodes
+    (:from :translation/TranslationSchemeEntry)
+    (:to :translation/TranslationConceptNode)
+    (:foreign-key :translation/schemeEntryId))
 
-  (class :translation-procurement-exchange/TranslationPublish
-    (:extends [:kotoba/Resource])
-    (:implements [:translation-procurement-exchange/DomainGovernedArtifact])
-    (:primary-key :translation-procurement-exchange/entityId)
-    (:required [:translation-procurement-exchange/entityId :translation-procurement-exchange/locale :translation-procurement-exchange/keyCountDelivered :translation-procurement-exchange/keyCountExpected :translation-procurement-exchange/publishedAt :translation-procurement-exchange/isGated])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A publish record representing the final delivery of translated content to a target locale, gated by QA pass and ledger integrity."))
+  (relation :translation/conceptToCrosswalkEdges
+    (:from :translation/TranslationConceptNode)
+    (:to :translation/TranslationCrosswalkEdge)
+    (:foreign-key :translation/conceptNodeId))
 
-  (relation :translation-procurement-exchange/orderHasProcurement
-    (:from :translation-procurement-exchange/TranslationOrder)
-    (:to :translation-procurement-exchange/InferenceProcurement)
-    (:foreign-key :translation-procurement-exchange/entityId))
+  (relation :translation/schemeToReceipts
+    (:from :translation/TranslationSchemeEntry)
+    (:to :translation/TranslationReceipt)
+    (:foreign-key :translation/schemeEntryId))
 
-  (relation :translation-procurement-exchange/orderHasPhases
-    (:from :translation-procurement-exchange/TranslationOrder)
-    (:to :translation-procurement-exchange/TranslationPhase)
-    (:foreign-key :translation-procurement-exchange/entityId))
+  (cross-relation :translation/translationToRepositoryAnchor
+    (:from :translation/TranslationSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :translation/repositoryAnchorId))
 
-  (relation :translation-procurement-exchange/phaseHasQualityAssurance
-    (:from :translation-procurement-exchange/TranslationPhase)
-    (:to :translation-procurement-exchange/QualityAssurance)
-    (:foreign-key :translation-procurement-exchange/entityId))
+  (cross-relation :translation/translationToCanonicalParent
+    (:from :translation/TranslationSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :translation/canonicalTargetId))
 
-  (relation :translation-procurement-exchange/qualityAssuranceGatesPublish
-    (:from :translation-procurement-exchange/QualityAssurance)
-    (:to :translation-procurement-exchange/TranslationPublish)
-    (:foreign-key :translation-procurement-exchange/entityId))
-
-  (relation :translation-procurement-exchange/orderHasLedgerEntries
-    (:from :translation-procurement-exchange/TranslationOrder)
-    (:to :translation-procurement-exchange/TranslationLedgerEntry)
-    (:foreign-key :translation-procurement-exchange/entityId))
-
-  (action :translation-procurement-exchange/create-translation-order
-    (:target :translation-procurement-exchange/TranslationOrder)
+  (action :translation/confirm-taxonomy-scheme
+    (:target :translation/TranslationSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new translation order specifying source locale, target locales, key count, and quality threshold. Triggers phase 0 planning."))
+    (:meaning "Confirm TRANSLATION scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :translation-procurement-exchange/procure-inference-backend
-    (:target :translation-procurement-exchange/InferenceProcurement)
+  (action :translation/register-concept-node
+    (:target :translation/TranslationConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates procurement of inference capacity from an x402 catalog seller, checking FREE_BACKENDS to avoid paying for owned infrastructure."))
+    (:meaning "Deterministically register a TRANSLATION concept node from the official codebook."))
 
-  (action :translation-procurement-exchange/advance-translation-phase
-    (:target :translation-procurement-exchange/TranslationPhase)
+  (action :translation/record-crosswalk-edge
+    (:target :translation/TranslationCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a translation phase from pending to running or completed, enforcing sequential phase ordering and recording timing."))
-
-  (action :translation-procurement-exchange/run-quality-assurance
-    (:target :translation-procurement-exchange/QualityAssurance)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Executes QA evaluation on translated output for a locale, checking RTL direction, edge-space integrity, and key coverage."))
-
-  (action :translation-procurement-exchange/publish-translation-locale
-    (:target :translation-procurement-exchange/TranslationPublish)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Issues a publish for a target locale, gated by QA pass rate meeting the order's quality threshold and ledger integrity verification."))
-
-  (action :translation-procurement-exchange/append-ledger-entry
-    (:target :translation-procurement-exchange/TranslationLedgerEntry)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Appends an immutable event to the D1 append-only ledger, computing payload hash and sealing the entry."))
+    (:meaning "Record a verified crosswalk edge from TRANSLATION."))
 
 )
