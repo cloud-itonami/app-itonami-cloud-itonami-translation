@@ -1,0 +1,20 @@
+{
+  "schema": "itonami-repo-ontology-classification.v1",
+  "repo": "cloud-itonami/app-itonami-cloud-itonami-translation",
+  "category": "other",
+  "status": "hypothesis",
+  "operation": "keep",
+  "reason": "fleet-labelled-taxonomy-without-codebook-code",
+  "deterministic": false,
+  "codebookSha256": null,
+  "codebookNodes": [],
+  "itonamiClassRefs": [],
+  "canonicalClassRef": null,
+  "governanceCore": {
+    "repo": "com-junkawasaki/west-manifest",
+    "commit": "a209aca57a39cbeaf34c75a5363b994eaca6c842",
+    "interface": "gov/DomainGovernedArtifact"
+  },
+  "recordSha256": "6716a44eb00295fb462b7ca0ebf152af99f5231070f1744d8f9b79d82aebe7ac",
+  "authority": "assessment-only"
+}
